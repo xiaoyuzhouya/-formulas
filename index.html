@@ -51,6 +51,9 @@
             padding: 25px;
             border-radius: 15px;
             box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
         .visualization {
             flex: 2;
@@ -64,7 +67,6 @@
             align-items: center;
         }
         .control-group {
-            margin-bottom: 25px;
             padding: 20px;
             background-color: #f8f9fa;
             border-radius: 10px;
@@ -145,37 +147,13 @@
             width: 100%;
             height: 100%;
         }
-        .results {
-            margin-top: 20px;
-            padding: 20px;
-            background-color: #f8f9fa;
-            border-radius: 10px;
-            width: 100%;
-        }
-        .results h3 {
-            margin-top: 0;
-            color: #2c3e50;
-            border-bottom: 2px solid #eaecef;
-            padding-bottom: 10px;
-            margin-bottom: 15px;
-        }
-        .result-item {
-            display: flex;
-            justify-content: space-between;
-            margin: 12px 0;
-            padding: 8px 0;
-            border-bottom: 1px dashed #e0e0e0;
-        }
-        .result-value {
-            font-weight: bold;
-            color: #2980b9;
-        }
         .legend {
             display: flex;
             gap: 20px;
-            margin-top: 15px;
+            margin-top: 10px;
             justify-content: center;
             flex-wrap: wrap;
+            width: 100%;
         }
         .legend-item {
             display: flex;
@@ -200,19 +178,50 @@
             border: 2px solid #e74c3c;
         }
         .info-text {
-            margin-top: 15px;
+            margin-top: 10px;
             text-align: center;
             color: #7f8c8d;
             font-style: italic;
         }
+        /* ---- 左侧计算结果样式 ---- */
+        .calc-results {
+            padding: 16px 18px;
+            background-color: #f0f4f9;
+            border-radius: 10px;
+            border-left: 4px solid #3498db;
+        }
+        .calc-results h3 {
+            margin-top: 0;
+            color: #2c3e50;
+            border-bottom: 2px solid #dce3ed;
+            padding-bottom: 8px;
+            margin-bottom: 12px;
+            font-size: 1.05rem;
+        }
+        .calc-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 8px 0;
+            padding: 6px 0;
+            border-bottom: 1px dashed #dce3ed;
+            font-size: 0.95rem;
+        }
+        .calc-item .label {
+            color: #555;
+        }
+        .calc-item .rval {
+            font-weight: bold;
+            color: #2980b9;
+        }
         /* ---- 公式验证样式 ---- */
         .formula-verify {
-            margin-top: 20px;
+            margin-top: 16px;
             padding: 16px 18px;
             background: #ffffff;
             border-radius: 10px;
             border-left: 5px solid #8e44ad;
             box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+            width: 100%;
         }
         .formula-verify h4 {
             color: #2c3e50;
@@ -263,9 +272,22 @@
             font-size: 0.9rem;
             margin-top: 4px;
         }
+        .formula-detail-line {
+            font-size: 0.85rem;
+            color: #7f8c8d;
+            margin-top: 6px;
+            border-top: 1px solid #eee;
+            padding-top: 6px;
+        }
         @media (max-width: 768px) {
             .content {
                 flex-direction: column;
+            }
+            .controls {
+                min-width: unset;
+            }
+            .visualization {
+                min-width: unset;
             }
         }
     </style>
@@ -278,6 +300,7 @@
         </header>
         
         <div class="content">
+            <!-- ===== 左侧：控制 + 计算结果 ===== -->
             <div class="controls">
                 <div class="control-group">
                     <h3>原始尺寸参数</h3>
@@ -328,8 +351,34 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- ===== 计算结果（移至左侧） ===== -->
+                <div class="calc-results">
+                    <h3>📊 计算结果</h3>
+                    <div class="calc-item">
+                        <span class="label">原始面积 (aq):</span>
+                        <span class="rval" id="original-area">15000</span>
+                    </div>
+                    <div class="calc-item">
+                        <span class="label">调整后面积 [(a±b)(q±p)]:</span>
+                        <span class="rval" id="modified-area">15000</span>
+                    </div>
+                    <div class="calc-item">
+                        <span class="label">面积变化:</span>
+                        <span class="rval" id="area-change">0</span>
+                    </div>
+                    <div class="calc-item">
+                        <span class="label">长度变化:</span>
+                        <span class="rval" id="length-change">0 (外扩)</span>
+                    </div>
+                    <div class="calc-item">
+                        <span class="label">宽度变化:</span>
+                        <span class="rval" id="width-change">0 (外扩)</span>
+                    </div>
+                </div>
             </div>
             
+            <!-- ===== 右侧：可视化 + 公式验证 ===== -->
             <div class="visualization">
                 <h3>可视化展示</h3>
                 <div class="canvas-container">
@@ -350,48 +399,24 @@
                         <span>内收区域</span>
                     </div>
                 </div>
-                
-                <p class="info-text">原始长方形保持完全静止，长在右侧变化，宽在上侧变化，面积变化对应公式展开</p>
-                
-                <div class="results">
-                    <h3>计算结果</h3>
-                    <div class="result-item">
-                        <span>原始面积 (aq):</span>
-                        <span class="result-value" id="original-area">15000</span>
-                    </div>
-                    <div class="result-item">
-                        <span>调整后面积 [(a±b)(q±p)]:</span>
-                        <span class="result-value" id="modified-area">15000</span>
-                    </div>
-                    <div class="result-item">
-                        <span>面积变化:</span>
-                        <span class="result-value" id="area-change">0</span>
-                    </div>
-                    <div class="result-item">
-                        <span>长度变化:</span>
-                        <span class="result-value" id="length-change">0 (外扩)</span>
-                    </div>
-                    <div class="result-item">
-                        <span>宽度变化:</span>
-                        <span class="result-value" id="width-change">0 (外扩)</span>
-                    </div>
 
-                    <!-- ===== 公式验证区域 ===== -->
-                    <div class="formula-verify" id="formulaVerify">
-                        <h4>📐 乘法/完全平方/平方差公式验证 <span style="font-weight:400;font-size:0.85rem;color:#999;margin-left:8px;">(根据当前操作组合动态展示)</span></h4>
-                        <!-- 一般乘法公式行 -->
-                        <div class="formula-row" id="formulaRowGeneral">
-                            <!-- 由 JavaScript 动态填充 -->
-                        </div>
-                        <!-- 完全平方 / 平方差 公式行（仅在 b==p 时显示） -->
-                        <div class="formula-row" id="formulaRowSquare" style="display:none; border-top:1px dashed #ddd; padding-top:8px;">
-                            <!-- 由 JavaScript 填充 -->
-                        </div>
-                        <div style="font-size:0.85rem;color:#7f8c8d;margin-top:6px;border-top:1px solid #eee;padding-top:6px;">
-                            <span id="formula-detail">a = 150, q = 100, b = 0, p = 0, 长: 外扩, 宽: 外扩</span>
-                        </div>
+                <!-- ===== 公式验证区域（移至图形下方） ===== -->
+                <div class="formula-verify" id="formulaVerify">
+                    <h4>📐 乘法 / 完全平方 / 平方差公式验证 <span style="font-weight:400;font-size:0.85rem;color:#999;margin-left:8px;">(根据当前操作组合动态展示)</span></h4>
+                    <!-- 一般乘法公式行 -->
+                    <div class="formula-row" id="formulaRowGeneral">
+                        <!-- 由 JavaScript 动态填充 -->
+                    </div>
+                    <!-- 完全平方 / 平方差 公式行（仅在 b==p 时显示） -->
+                    <div class="formula-row" id="formulaRowSquare" style="display:none; border-top:1px dashed #ddd; padding-top:8px;">
+                        <!-- 由 JavaScript 填充 -->
+                    </div>
+                    <div class="formula-detail-line">
+                        <span id="formula-detail">a = 150, q = 100, b = 0, p = 0, 长: 外扩, 宽: 外扩</span>
                     </div>
                 </div>
+                
+                <p class="info-text">原始长方形保持完全静止，长在右侧变化，宽在上侧变化，面积变化对应公式展开</p>
             </div>
         </div>
     </div>
@@ -437,7 +462,7 @@
             }
         }
         
-        // 真正的更新函数（原 updateValues 的逻辑）
+        // 真正的更新函数
         function performUpdate() {
             const a = parseInt(aSlider.value);
             const q = parseInt(qSlider.value);
@@ -550,7 +575,7 @@
             updateCanvas();
         }
         
-        // ----- 绘制函数（未改动） -----
+        // ----- 绘制函数 -----
         function updateCanvas() {
             const a = parseInt(aSlider.value);
             const q = parseInt(qSlider.value);
@@ -721,7 +746,7 @@
             ctx.stroke();
         }
         
-        // ----- 事件绑定（使用 scheduleUpdate） -----
+        // ----- 事件绑定 -----
         aSlider.addEventListener('input', scheduleUpdate);
         qSlider.addEventListener('input', scheduleUpdate);
         bSlider.addEventListener('input', scheduleUpdate);
